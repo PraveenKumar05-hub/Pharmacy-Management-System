@@ -11,14 +11,16 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($row = $result->fetch_assoc()) {
         // Simulating password reset (You can implement email sending here)
-        $new_password = "NewPass123"; // Generate a random password in a real case
+        $new_password = bin2hex(random_bytes(8));
         $hashed_password = password_hash($new_password, PASSWORD_DEFAULT);
 
         $update_stmt = $conn->prepare("UPDATE users SET password=? WHERE email=?");
         $update_stmt->bind_param("ss", $hashed_password, $email);
         $update_stmt->execute();
 
-        echo "<script>alert('Temporary password has been set. Please check your email or use: $new_password'); window.location.href='login.php';</script>";
+        mail($row['email'], "Password reset", "Your temporary password is: " . $new_password);
+
+        echo "<script>alert('Temporary password has been sent to your email.'); window.location.href='login.php';</script>";
     } else {
         $error = "Email not found!";
     }
